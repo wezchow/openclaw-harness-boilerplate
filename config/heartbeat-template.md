@@ -1,8 +1,8 @@
 # HEARTBEAT.md
 
-> 心跳任务配置 - 每次 Heartbeat 唤醒时读取并执行
+> Heartbeat task configuration — read and executed on every heartbeat wake-up
 
-## Harness Auto-Flow 配置
+## Harness Auto-Flow Configuration
 
 ```
 PROJECT: {{PROJECT_NAME}}
@@ -17,29 +17,29 @@ TRELLO_LIST_IDS:
 TEST_COMMAND: {{TEST_COMMAND}}
 ```
 
-## 决策逻辑
+## Decision Logic
 
 ```
 if (inProgress === 0 && todos > 0) → spawn Generator
-  - 从 Todos 取第一个卡片
-  - 移动到 In Progress
-  - 生成代码实现
+  - Take the first card from Todos
+  - Move to In Progress
+  - Generate code implementation
 
 if (toTest > 0) → spawn Evaluator
-  - 执行测试命令: {{TEST_COMMAND}}
-  - 测试通过 → To Test → Done
-  - 测试失败 → To Test → In Progress（附测试报告）
+  - Run test command: {{TEST_COMMAND}}
+  - Tests pass → To Test → Done
+  - Tests fail → To Test → In Progress (with test report)
 ```
 
-## 自定义任务（可选）
+## Custom Tasks (Optional)
 
-在下方添加需要在每次心跳时执行的任务：
+Add tasks below to execute on every heartbeat:
 
 ```markdown
-### 自定义检查
-- [ ] 检查 CI/CD 状态
-- [ ] 检查代码审查请求
-- [ ] 检查依赖更新
+### Custom Checks
+- [ ] Check CI/CD status
+- [ ] Check code review requests
+- [ ] Check dependency updates
 ```
 
-> 保持文件为空或只有注释时，心跳仅执行 Harness auto-flow。
+> Keep this file empty or with only comments to skip heartbeat API calls beyond Harness auto-flow.

@@ -1,27 +1,83 @@
 {
+  "_comment": "Command Authorization Template for Harness Agents",
+  "_description": "Add specific commands to each agent's allowlist as needed",
+
   "version": 1,
+  "socket": {
+    "path": "{{OPENCLAW_HOME}}/exec-approvals.sock",
+    "token": "{{SOCKET_TOKEN}}"
+  },
   "defaults": {
     "security": "full",
     "ask": "off",
     "askFallback": "full"
   },
   "agents": {
-    "{{MAIN_AGENT_ID}}": {
-      "security": "allowlist",
-      "ask": "off",
-      "askFallback": "allowlist"
-    },
     "{{GENERATOR_AGENT_ID}}": {
       "security": "allowlist",
       "ask": "off",
       "askFallback": "allowlist",
-      "_comment": "授权 Generator 可执行的命令，常见需要: cd, git, npm/pip/go, node/python"
+      "allowlist": [
+        {
+          "pattern": "cd",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git status",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git add",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git commit",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git push",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "npm",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "npx",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "node",
+          "source": "allow-always"
+        }
+      ]
     },
     "{{EVALUATOR_AGENT_ID}}": {
       "security": "allowlist",
       "ask": "off",
       "askFallback": "allowlist",
-      "_comment": "授权 Evaluator 可执行的命令，常见需要: cd, npm test / pytest / go test 等"
+      "allowlist": [
+        {
+          "pattern": "cd",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "npm test",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "npx playwright test",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git status",
+          "source": "allow-always"
+        },
+        {
+          "pattern": "git diff",
+          "source": "allow-always"
+        }
+      ]
     }
   }
 }

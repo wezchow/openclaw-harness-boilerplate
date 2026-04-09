@@ -1,35 +1,35 @@
 # OpenClaw Harness Boilerplate
 
-> 🤖 基于 OpenClaw 的全自动 AI 软件开发框架
+> 🤖 A fully autonomous AI-driven software development framework built on OpenClaw
 
-从需求到代码到测试的完整闭环 —— 无人值守的 Sprint 迭代流水线。
+Complete closed-loop from requirements to code to testing — an unattended Sprint iteration pipeline.
 
-## ✨ 特性
+## ✨ Features
 
-- 📋 **需求驱动**：Trello 看板作为唯一任务源
-- 🔄 **自动编排**：心跳轮询 + 状态机，自动触发开发/测试
-- 👁️ **无人值守**：7×24 小时运行，无需人工介入
-- 🧩 **完全泛化**：适配任意软件项目，3 步迁移
-- 🔒 **安全可控**：细粒度命令授权，人工可干预
+- 📋 **Requirement-Driven**: Trello board as the single source of truth for tasks
+- 🔄 **Auto-Orchestration**: Heartbeat polling + state machine, auto-triggers development/testing
+- 👁️ **Unattended**: Runs 24/7, no human intervention needed
+- 🧩 **Fully Generic**: Adapts to any software project, migrate in 3 steps
+- 🔒 **Safe & Controllable**: Granular command authorization, human override available
 
-## 🏗️ 架构概览
+## 🏗️ Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────┐
 │            OpenClaw Gateway                  │
 │                                              │
 │  ┌────────────────────────────────────────┐  │
-│  │      Heartbeat Engine (每 10 分钟)      │  │
+│  │      Heartbeat Engine (every 10 min)    │  │
 │  └────────────────┬───────────────────────┘  │
 │                   │                          │
 │          ┌────────▼────────┐                 │
 │          │  Main Agent      │                 │
-│          │  (调度器)        │                 │
+│          │  (Dispatcher)    │                 │
 │          └────┬───────┬────┘                 │
 │               │       │                      │
 │      ┌────────▼┐    ┌▼────────┐              │
 │      │Generator│    │Evaluator│              │
-│      │(开发)   │    │(测试)   │              │
+│      │(Code)   │    │(Test)   │              │
 │      └────────┘    └─────────┘              │
 └─────────────────────────────────────────────┘
                    │
@@ -39,69 +39,74 @@
          └─────────────────────┘
 ```
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 前置要求
+### Prerequisites
 
 - Node.js ≥ 24
 - OpenClaw ≥ 2026.4.5
 - Trello API Key + Token
 - MCP Server (trello-mcp)
 
-### 5 分钟启动
+### 5-Minute Setup
 
 ```bash
-# 1. 初始化 Harness
+# 1. Initialize Harness
 ./scripts/init-harness.sh
 
-# 2. 在 Trello 创建任务卡片到 Todos 列表
+# 2. Create task cards in the Trello "Todos" list
 
-# 3. 启动 OpenClaw Gateway
+# 3. Start OpenClaw Gateway
 openclaw gateway start
 
-# 4. 等待心跳触发（最多 10 分钟），或手动触发
+# 4. Wait for heartbeat trigger (up to 10 min), or trigger manually
 ```
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
 ├── config/
-│   ├── openclaw.config.json      # OpenClaw Agent 配置
-│   ├── exec-approvals.json       # 命令授权配置
-│   └── heartbeat-template.md     # 心跳任务模板
+│   ├── openclaw.config.json      # OpenClaw Agent config
+│   ├── exec-approvals.json       # Command authorization config
+│   └── heartbeat-template.md     # Heartbeat task template
 ├── docs/
-│   ├── ARCHITECTURE.md           # 架构详解
-│   ├── SETUP.md                  # 部署指南
-│   ├── CUSTOMIZATION.md          # 自定义指南
-│   └── MIGRATION.md              # 迁移指南
+│   ├── ARCHITECTURE.md           # Architecture details
+│   ├── SETUP.md                  # Setup guide
+│   ├── CUSTOMIZATION.md          # Customization guide
+│   └── MIGRATION.md              # Migration guide
 ├── scripts/
-│   ├── init-harness.sh           # 初始化脚本
-│   └── validate-config.sh        # 配置验证
+│   ├── init-harness.sh           # Initialization script
+│   └── validate-config.sh        # Config validation
 ├── trello/
-│   └── board-template.json       # Trello 看板模板
+│   └── board-template.json       # Trello board template
 ├── examples/
-│   └── cube-snake/               # 贪吃蛇项目示例
+│   └── cube-snake/               # Cube Snake project example
 ├── README.md
 └── LICENSE
 ```
 
-## 🔄 Auto-Flow 状态机
+## 🔄 Auto-Flow State Machine
 
 ```
 if (inProgress === 0 && todos > 0) → spawn Generator
 if (toTest > 0)                   → spawn Evaluator
 ```
 
-卡片流转：`Backlog → Todos → In Progress → To Test → Done`
-- ✅ 测试通过 → Done
-- ❌ 测试失败 → In Progress（自动修复）
+Card flow: `Backlog → Todos → In Progress → To Test → Done`
+- ✅ Tests pass → Done
+- ❌ Tests fail → In Progress (auto-fix)
 
-## 📚 文档
+## 📚 Documentation
 
-- [架构详解](docs/ARCHITECTURE.md)
-- [部署指南](docs/SETUP.md)
-- [自定义指南](docs/CUSTOMIZATION.md)
-- [迁移指南](docs/MIGRATION.md)
+- [Architecture Details](docs/ARCHITECTURE.md)
+- [Setup Guide](docs/SETUP.md)
+- [Customization Guide](docs/CUSTOMIZATION.md)
+- [Migration Guide](docs/MIGRATION.md)
+
+## 🌐 Languages
+
+- 🇬🇧 English (default)
+- 🇨🇳 [中文文档](README.zh.md)
 
 ## 📝 License
 

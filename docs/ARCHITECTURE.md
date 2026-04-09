@@ -1,117 +1,117 @@
-# 架构详解
+# Architecture
 
-## 核心设计
+## Core Design
 
-Harness 是一个基于 OpenClaw 多 Agent 协作能力构建的自动化软件开发框架。它的核心设计原则是：
+Harness is an automated software development framework built on OpenClaw's multi-Agent orchestration capabilities. Its core design principle is:
 
-**需求即代码**：Trello 看板是唯一的需求源，Agent 通过读取看板状态来决定行为。
+**Requirements as Code**: The Trello board is the single source of truth for requirements. Agents decide their behavior by reading the board state.
 
-## 组件拆解
+## Component Breakdown
 
-### 1. Heartbeat Engine（心跳引擎）
+### 1. Heartbeat Engine
 
-OpenClaw 内置的定时唤醒机制：
+OpenClaw's built-in periodic wake-up mechanism:
 
 ```json
 {
   "heartbeat": {
-    "every": "10m",      // 唤醒间隔
-    "target": "last",     // 唤醒最后一个活跃会话
+    "every": "10m",      // Wake-up interval
+    "target": "last",    // Wake the last active session
     "prompt": "Read HEARTBEAT.md and execute Harness auto-flow"
   }
 }
 ```
 
-**工作流**：
-1. Gateway 每 10 分钟发送 heartbeat 消息
-2. Agent 读取 `HEARTBEAT.md` 获取任务指令
-3. 检查 Trello 各列表卡片数
-4. 根据状态机决策是否 spawn 子 Agent
-5. 无任务 → 返回 `HEARTBEAT_OK` 静默退出
-6. 有任务 → spawn 子 Agent → 等待完成 → 更新卡片状态
+**Workflow**:
+1. Gateway sends a heartbeat message every 10 minutes
+2. Agent reads `HEARTBEAT.md` for task instructions
+3. Checks Trello list card counts
+4. Decides whether to spawn a child Agent based on the state machine
+5. No tasks → returns `HEARTBEAT_OK` and exits silently
+6. Has tasks → spawns child Agent → waits for completion → updates card status
 
-### 2. Auto-Flow 状态机
+### 2. Auto-Flow State Machine
 
 ```
-状态检查：
-├── Backlog     = N 张卡片
-├── Todos       = M 张卡片
-├── In Progress = P 张卡片
-├── To Test     = Q 张卡片
-└── Done        = K 张卡片
+State Check:
+├── Backlog     = N cards
+├── Todos       = M cards
+├── In Progress = P cards
+├── To Test     = Q cards
+└── Done        = K cards
 
-决策树：
+Decision Tree:
 if (P === 0 && M > 0) {
   → spawn Generator
-  → 移动卡片: Todos → In Progress
+  → Move card: Todos → In Progress
 }
 
 if (Q > 0) {
   → spawn Evaluator
-  → 执行测试
-  → if (通过) 移动: To Test → Done
-  → if (失败) 移动: To Test → In Progress
+  → Run tests
+  → if (pass) Move: To Test → Done
+  → if (fail) Move: To Test → In Progress (with test report)
 }
 ```
 
-### 3. Agent 角色
+### 3. Agent Roles
 
-| 角色 | 职责 | 可 Spawn 子 Agent |
-|------|------|-------------------|
-| **Main (调度器)** | 读取 Trello 状态，决策并分配任务 | Generator, Evaluator |
-| **Generator (开发)** | 理解需求，编写代码，提交变更 | Evaluator (可选) |
-| **Evaluator (QA)** | 运行测试，生成报告，更新卡片状态 | 无（叶子节点） |
+| Role | Responsibility | Can Spawn |
+|------|---------------|-----------|
+| **Main (Dispatcher)** | Reads Trello state, decides and assigns tasks | Generator, Evaluator |
+| **Generator (Dev)** | Understands requirements, writes code, commits changes | Evaluator (optional) |
+| **Evaluator (QA)** | Runs tests, generates reports, updates card status | None (leaf node) |
 
-### 4. 安全授权
+### 4. Security & Authorization
 
 ```json
 {
   "agents": {
     "generator": {
-      "security": "allowlist",    // 白名单模式
-      "ask": "off",               // 不需要人工审批
-      "askFallback": "allowlist"  // 未匹配时回退到白名单
+      "security": "allowlist",    // Whitelist mode
+      "ask": "off",               // No manual approval needed
+      "askFallback": "allowlist"  // Falls back to whitelist if no match
     }
   }
 }
 ```
 
-**常见授权命令**：
-- `cd` - 切换目录
-- `git status/add/commit/push` - Git 操作
-- `npm/pip/go` - 包管理
-- `node/python` - 运行时
-- 测试命令 - `npm test`, `pytest`, `go test` 等
+**Common authorized commands**:
+- `cd` - Change directory
+- `git status/add/commit/push` - Git operations
+- `npm/pip/go` - Package management
+- `node/python` - Runtimes
+- Test commands - `npm test`, `pytest`, `go test`, etc.
 
-## 数据流
+## Data Flow
 
 ```
-Trello Card (需求)
+Trello Card (Requirement)
     ↓
-Heartbeat 检测
+Heartbeat Detection
     ↓
-Main Agent 决策
+Main Agent Decision
     ↓
 spawn Generator
     ↓
-读取需求 → 编写代码 → git commit
+Read Requirements → Write Code → git commit
     ↓
-卡片移动到 To Test
+Card moved to To Test
     ↓
-Heartbeat 检测
+Heartbeat Detection
     ↓
 spawn Evaluator
     ↓
-运行测试 → 生成报告 → 更新卡片
+Run Tests → Generate Report → Update Card
     ↓
-    ├── 通过 → Done ✅
-    └── 失败 → In Progress → 下一轮 Generator 修复
+    ├── Pass → Done ✅
+    └── Fail → In Progress → Next Generator fixes
 ```
 
-## 扩展点
+## Extension Points
 
-1. **新增 Agent 角色**：添加 `Reviewer`、`Deployer` 等
-2. **多项目并行**：多个看板 + 多个工作区
-3. **自定义测试**：适配任意测试框架
-4. **通知集成**：WeCom/Telegram/Discord 推送状态
-5. **CI/CD 集成**：测试通过后自动部署
+1. **New Agent Roles**: Add `Reviewer`, `Deployer`, etc.
+2. **Multi-Project Parallel**: Multiple boards + multiple workspaces
+3. **Custom Tests**: Adapt to any test framework
+4. **Notification Integration**: WeCom/Telegram/Discord status push
+5. **CI/CD Integration**: Auto-deploy after tests pass

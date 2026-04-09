@@ -1,19 +1,19 @@
-# 自定义指南
+# Customization Guide
 
-## 适配新项目
+## Adapting to a New Project
 
-Harness 框架的核心是通用的，适配新项目只需修改以下几项：
+The Harness framework is generic. Adapting to a new project only requires changing these values:
 
-### 必改项
+### Required Changes
 
-| 配置 | 说明 | 示例 |
-|------|------|------|
-| `{{PROJECT_NAME}}` | 项目名称 | `my-api` |
-| `{{PROJECT_WORKSPACE}}` | 项目工作区路径 | `/path/to/project/` |
-| `{{TRELLO_BOARD_URL}}` | Trello 看板 URL | `https://trello.com/b/xxx` |
-| `{{TEST_COMMAND}}` | 测试执行命令 | `npm test` |
+| Config | Description | Example |
+|--------|-------------|---------|
+| `{{PROJECT_NAME}}` | Project name | `my-api` |
+| `{{PROJECT_WORKSPACE}}` | Project workspace path | `/path/to/project/` |
+| `{{TRELLO_BOARD_URL}}` | Trello board URL | `https://trello.com/b/xxx` |
+| `{{TEST_COMMAND}}` | Test execution command | `npm test` |
 
-### 测试框架适配
+### Test Framework Adaptation
 
 #### Node.js / JavaScript
 
@@ -57,75 +57,75 @@ TEST_COMMAND="mvn test"
 TEST_COMMAND="./gradlew test"
 ```
 
-### Agent 角色定制
+### Agent Role Customization
 
-#### 添加代码审查环节
+#### Add a Code Review Step
 
 ```json
 {
   "id": "{{REVIEWER_AGENT_ID}}",
-  "name": "Harness 代码审查",
+  "name": "Harness Code Review",
   "subagents": { "allowAgents": ["{{EVALUATOR_AGENT_ID}}"] }
 }
 ```
 
-流转变为：`In Progress → To Review → To Test → Done`
+Flow becomes: `In Progress → To Review → To Test → Done`
 
-#### 添加部署环节
+#### Add a Deployment Step
 
 ```json
 {
   "id": "{{DEPLOYER_AGENT_ID}}",
-  "name": "Harness 部署",
+  "name": "Harness Deploy",
   "subagents": { "allowAgents": [] }
 }
 ```
 
-流转变为：`Done → Deployed`
+Flow becomes: `Done → Deployed`
 
-### 心跳频率调整
+### Heartbeat Frequency
 
 ```json
 {
   "heartbeat": {
-    "every": "5m",    // 更频繁：5 分钟
-    "every": "15m",   // 更低频：15 分钟
-    "every": "30m"    // 低频：30 分钟
+    "every": "5m",   // More frequent: every 5 minutes
+    "every": "15m",  // Less frequent: every 15 minutes
+    "every": "30m"   // Low frequency: every 30 minutes
   }
 }
 ```
 
-### 超时调整
+### Timeout Adjustments
 
 ```json
 {
   "agents": {
     "defaults": {
-      "timeoutSeconds": 3600,        // 主 Agent 超时：1 小时
+      "timeoutSeconds": 3600,        // Main Agent timeout: 1 hour
       "subagents": {
-        "runTimeoutSeconds": 14400   // 子 Agent 超时：4 小时
+        "runTimeoutSeconds": 14400   // Child Agent timeout: 4 hours
       }
     }
   }
 }
 ```
 
-## 高级配置
+## Advanced Configuration
 
-### 多模型策略
+### Multi-Model Strategy
 
 ```json
 {
   "models": {
-    "primary": "bailian/qwen3.6-plus",    // 主 Agent 使用
-    "fallback": "bailian/qwen3.5-plus"    // 子 Agent 使用
+    "primary": "bailian/qwen3.6-plus",   // Main Agent
+    "fallback": "bailian/qwen3.5-plus"   // Child Agents
   }
 }
 ```
 
-### 多项目并行
+### Multi-Project Parallel
 
-为每个项目创建独立的 Agent：
+Create independent Agents for each project:
 
 ```json
 {
