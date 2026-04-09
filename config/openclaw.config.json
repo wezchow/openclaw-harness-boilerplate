@@ -1,0 +1,66 @@
+{
+  "agents": {
+    "defaults": {
+      "timeoutSeconds": 1800,
+      "heartbeat": {
+        "every": "10m",
+        "target": "last",
+        "prompt": "Read HEARTBEAT.md and execute Harness auto-flow: check harness_state.json, spawn generator/evaluator if needed."
+      },
+      "subagents": {
+        "maxSpawnDepth": 2,
+        "maxChildrenPerAgent": 10,
+        "runTimeoutSeconds": 7200,
+        "archiveAfterMinutes": 120
+      },
+      "compaction": {
+        "mode": "default",
+        "reserveTokensFloor": 40000,
+        "memoryFlush": {
+          "enabled": true,
+          "softThresholdTokens": 80000
+        }
+      }
+    },
+    "list": [
+      {
+        "id": "{{MAIN_AGENT_ID}}",
+        "name": "Harness 调度器",
+        "workspace": "{{MAIN_WORKSPACE}}",
+        "heartbeat": {},
+        "subagents": {
+          "allowAgents": ["{{GENERATOR_AGENT_ID}}", "{{EVALUATOR_AGENT_ID}}"]
+        }
+      },
+      {
+        "id": "{{GENERATOR_AGENT_ID}}",
+        "name": "Harness 开发工程师",
+        "workspace": "{{MAIN_WORKSPACE}}",
+        "subagents": {
+          "allowAgents": ["{{EVALUATOR_AGENT_ID}}"]
+        }
+      },
+      {
+        "id": "{{EVALUATOR_AGENT_ID}}",
+        "name": "Harness QA",
+        "workspace": "{{MAIN_WORKSPACE}}",
+        "subagents": {
+          "allowAgents": []
+        }
+      }
+    ]
+  },
+  "mcp": {
+    "servers": {
+      "trello": {
+        "enabled": true,
+        "command": "npx",
+        "args": ["-y", "trello-mcp@latest"],
+        "env": {
+          "TRELLO_API_KEY": "{{TRELLO_API_KEY}}",
+          "TRELLO_TOKEN": "{{TRELLO_TOKEN}}"
+        }
+      }
+    }
+  }
+}

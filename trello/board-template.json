@@ -1,0 +1,36 @@
+{
+  "_comment": "Trello 看板结构模板 - 使用 trello-mcp 创建后，更新 List IDs 到 HEARTBEAT.md",
+  "board": {
+    "name": "{{PROJECT_NAME}} - Harness Board",
+    "desc": "自动化开发看板 - 由 OpenClaw Harness 驱动"
+  },
+  "lists": [
+    {
+      "name": "Backlog",
+      "desc": "需求池 - 待整理的想法和长期规划"
+    },
+    {
+      "name": "Todos",
+      "desc": "待开发 - 已确认的需求，等待 Generator 认领"
+    },
+    {
+      "name": "In Progress",
+      "desc": "开发中 - Generator 正在实现"
+    },
+    {
+      "name": "To Test",
+      "desc": "待测试 - 开发完成，等待 Evaluator 验证"
+    },
+    {
+      "name": "Done",
+      "desc": "已完成 - 通过所有测试"
+    }
+  ],
+  "_labels_suggestion": [
+    { "name": "feature", "color": "green" },
+    { "name": "bug", "color": "red" },
+    { "name": "refactor", "color": "yellow" },
+    { "name": "docs", "color": "blue" },
+    { "name": "urgent", "color": "orange" }
+  ]
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Secrets (never commit these)
+*.env
+.env.*
+!*.env.example
+
+# Generated configs with real keys (use templates instead)
+openclaw.real.json

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "defaults": {
+    "security": "full",
+    "ask": "off",
+    "askFallback": "full"
+  },
+  "agents": {
+    "{{MAIN_AGENT_ID}}": {
+      "security": "allowlist",
+      "ask": "off",
+      "askFallback": "allowlist"
+    },
+    "{{GENERATOR_AGENT_ID}}": {
+      "security": "allowlist",
+      "ask": "off",
+      "askFallback": "allowlist",
+      "_comment": "授权 Generator 可执行的命令，常见需要: cd, git, npm/pip/go, node/python"
+    },
+    "{{EVALUATOR_AGENT_ID}}": {
+      "security": "allowlist",
+      "ask": "off",
+      "askFallback": "allowlist",
+      "_comment": "授权 Evaluator 可执行的命令，常见需要: cd, npm test / pytest / go test 等"
+    }
+  }
+}
